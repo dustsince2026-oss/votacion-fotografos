@@ -8,7 +8,7 @@
 const root = document.querySelector('[data-generated-space-root]');
 
 const params = new URLSearchParams(location.search);
-const CODE_KEY = 'votacion_fotografos_codigo';
+const CODE_KEY = 'votacion_fotografos_codigo_v2';
 function normalizeCode(value) {
   return String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
