@@ -47,10 +47,12 @@ const NOMINEES = [
   { key: "trote-ligero", name: "Trote ligero", initials: "TL", color: "#14b8a6", logo: "/logos/trote-ligero.jpg" },
   { key: "atzin-photghappy", name: "Atzin photghappy", initials: "AP", color: "#0284c7", logo: "/logos/atzin-photghappy.jpg" },
   { key: "siguiendo-la-huella", name: "Siguiendo la Huella", initials: "SH", color: "#5b21b6", logo: "/logos/siguiendo-la-huella.jpg" },
-  { key: "running-addiction", name: "Running Addiction", initials: "RA", color: "#16a34a", logo: "" },
 ];
 const NOMINEE_IDS = new Set(NOMINEES.map((n) => n.key));
 const NOMINEE_BY_KEY = new Map(NOMINEES.map((n) => [n.key, n]));
+// Running Addiction: organizador, vota pero no está nominado.
+const VOTERS_ONLY = { 'running-addiction': { key: 'running-addiction', name: 'Running Addiction' } };
+const VOTER_IDS = new Set([...NOMINEE_IDS, ...Object.keys(VOTERS_ONLY)]);
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
@@ -118,10 +120,10 @@ async function authenticate(codigo) {
     if (!res.ok) throw new Error('Supabase auth ' + res.status + ' ' + (await res.text()));
     const rows = await res.json();
     const fotografo = rows[0] && rows[0].fotografo;
-    return NOMINEE_IDS.has(fotografo) ? fotografo : null;
+    return VOTER_IDS.has(fotografo) ? fotografo : null;
   }
   for (const [fotografo, expected] of Object.entries(localCodes())) {
-    if (!NOMINEE_IDS.has(fotografo) || typeof expected !== 'string') continue;
+    if (!VOTER_IDS.has(fotografo) || typeof expected !== 'string') continue;
     const a = Buffer.from(hashCode(normalizeCode(expected)));
     const b = Buffer.from(codigoHash);
     if (a.length === b.length && crypto.timingSafeEqual(a, b)) return fotografo;
@@ -242,7 +244,7 @@ async function resultsPayload(fotografo) {
   const nominees = [...top, ...rest].map(({ _index, _visible, ...n }) => n);
 
   const mine = await findVote(fotografo);
-  const voter = NOMINEE_BY_KEY.get(fotografo);
+  const voter = NOMINEE_BY_KEY.get(fotografo) || VOTERS_ONLY[fotografo];
   return {
     voter: { key: voter.key, name: voter.name },
     nominees,
