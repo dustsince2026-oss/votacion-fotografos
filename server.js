@@ -47,6 +47,7 @@ const NOMINEES = [
   { key: "trote-ligero", name: "Trote ligero", initials: "TL", color: "#14b8a6", logo: "/logos/trote-ligero.jpg" },
   { key: "atzin-photghappy", name: "Atzin photghappy", initials: "AP", color: "#0284c7", logo: "/logos/atzin-photghappy.jpg" },
   { key: "siguiendo-la-huella", name: "Siguiendo la Huella", initials: "SH", color: "#5b21b6", logo: "/logos/siguiendo-la-huella.jpg" },
+  { key: "running-addiction", name: "Running Addiction", initials: "RA", color: "#16a34a", logo: "" },
 ];
 const NOMINEE_IDS = new Set(NOMINEES.map((n) => n.key));
 const NOMINEE_BY_KEY = new Map(NOMINEES.map((n) => [n.key, n]));
@@ -114,7 +115,7 @@ async function authenticate(codigo) {
       'votacion_fotografos_codigos?select=fotografo' +
       '&codigo_hash=eq.' + codigoHash + '&limit=1'
     );
-    if (!res.ok) throw new Error('Supabase auth ' + res.status);
+    if (!res.ok) throw new Error('Supabase auth ' + res.status + ' ' + (await res.text()));
     const rows = await res.json();
     const fotografo = rows[0] && rows[0].fotografo;
     return NOMINEE_IDS.has(fotografo) ? fotografo : null;
@@ -158,7 +159,7 @@ function recordFailure(ip) {
 async function listVotes() {
   if (USE_SUPABASE) {
     const res = await sbFetch('votacion_fotografos_votos?select=fotografo,nominee_ids');
-    if (!res.ok) throw new Error('Supabase list ' + res.status);
+    if (!res.ok) throw new Error('Supabase list ' + res.status + ' ' + (await res.text()));
     return res.json();
   }
   return localRead();
@@ -170,7 +171,7 @@ async function findVote(fotografo) {
       'votacion_fotografos_votos?select=nominee_ids' +
       '&fotografo=eq.' + encodeURIComponent(fotografo) + '&limit=1'
     );
-    if (!res.ok) throw new Error('Supabase find ' + res.status);
+    if (!res.ok) throw new Error('Supabase find ' + res.status + ' ' + (await res.text()));
     const rows = await res.json();
     return rows[0] || null;
   }
